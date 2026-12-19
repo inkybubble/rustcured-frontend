@@ -85,6 +85,4 @@ job-postings example.
 
 ## License
 
-MIT, copyright 2026 inkybubble. See [LICENSE](LICENSE). The colors are GitHub
-Primer's dark theme, from `@primer/primitives` 11.6.0 under the MIT license:
-see [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
+MIT, copyright 2026 inkybubble. See [LICENSE](LICENSE).

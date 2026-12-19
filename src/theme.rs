@@ -1,13 +1,11 @@
 //! The colors, and the egui style and fonts built from them.
 //!
-//! The colors are those of GitHub Primer's dark theme, as published in version
-//! 11.6.0 of the `@primer/primitives` package on 25 March 2026. Each constant
-//! names the Primer token it comes from, as `dist/css/functional/themes/dark.css`
-//! in that package spells it, and gives its hex code the way Primer writes it.
-//! A few overlays are not Primer tokens: they say which Primer color they thin out.
-//!
-//! Primer primitives is Copyright (c) 2018 GitHub Inc., under the MIT license,
-//! which THIRD-PARTY-NOTICES at the root of this repository reproduces.
+//! The colors are this app's own, each made by a rule in OKLCH: a color space
+//! where equal steps of lightness look equal. The surfaces share one
+//! midnight-blue hue (258) and step up in lightness. The text is a cool white
+//! with a hue of its own (248). The colors that carry meaning are bright
+//! enough to read on every surface. Each constant gives its
+//! OKLCH lightness, chroma and hue, or the color it thins out.
 //!
 //! The look is flat on purpose: solid surfaces, 1 px borders, small corner
 //! radii, and color only where it carries meaning.
@@ -19,14 +17,14 @@ use eframe::egui::{
     Stroke, TextStyle, Theme, vec2,
 };
 
-/// A color from its six-digit hex code, as Primer writes it: `rgb(0x0d1117)`
-/// is `#0d1117`.
+/// A color from its six-digit hex code, as CSS writes it: `rgb(0x01091a)`
+/// is `#01091a`.
 const fn rgb(hex: u32) -> Color32 {
     Color32::from_rgb((hex >> 16) as u8, (hex >> 8) as u8, hex as u8)
 }
 
 /// A see-through color from its eight-digit hex code, whose last two digits
-/// are how opaque it is: `rgba(0x388bfd1a)` is `#388bfd1a`, about 10 % opaque.
+/// are how opaque it is: `rgba(0x05b2f31a)` is `#05b2f31a`, about 10 % opaque.
 const fn rgba(hex: u32) -> Color32 {
     Color32::from_rgba_unmultiplied_const(
         (hex >> 24) as u8,
@@ -37,80 +35,77 @@ const fn rgba(hex: u32) -> Color32 {
 }
 
 /// Surfaces. The table, the text fields and the card around the labeling
-/// panel sit on Primer's page color; the toolbar, the status bar and the
-/// sidebars on its muted color, a step lighter; chips, buttons and popups on
-/// the color of its controls, a step lighter again.
-pub const BACKGROUND: Color32 = rgb(0x0d1117); // --bgColor-default
-pub const CODE_BACKGROUND: Color32 = rgb(0x0d1117); // --bgColor-default
-pub const PANE: Color32 = rgb(0x0d1117); // --bgColor-default
-pub const SIDEBAR: Color32 = rgb(0x151b23); // --bgColor-muted
-pub const RAISED: Color32 = rgb(0x212830); // --control-bgColor-rest
+/// panel sit on the page color; the toolbar, the status bar and the sidebars
+/// on a step lighter; chips, buttons and popups on a step lighter again.
+pub const BACKGROUND: Color32 = rgb(0x01091a); // L 0.140, C 0.042, H 258
+pub const CODE_BACKGROUND: Color32 = BACKGROUND;
+pub const PANE: Color32 = BACKGROUND;
+pub const SIDEBAR: Color32 = rgb(0x051124); // L 0.178, C 0.044, H 258
+pub const RAISED: Color32 = rgb(0x0f1d31); // L 0.230, C 0.044, H 258
 
 /// Lines: the usual border, and a stronger one for popups and hovered controls.
-pub const BORDER: Color32 = rgba(0x3d444db3); // --borderColor-muted
-pub const BORDER_STRONG: Color32 = rgb(0x3d444d); // --borderColor-default
+pub const BORDER: Color32 = rgba(0x25364fb3); // BORDER_STRONG at 70 %
+pub const BORDER_STRONG: Color32 = rgb(0x25364f); // L 0.330, C 0.050, H 258
 
 /// Text, in three levels: main, secondary and the least important.
-pub const TEXT: Color32 = rgb(0xf0f6fc); // --fgColor-default
-pub const TEXT_SECONDARY: Color32 = rgb(0x9198a1); // --fgColor-muted
-pub const TEXT_TERTIARY: Color32 = rgb(0x656c76); // --fgColor-disabled
+pub const TEXT: Color32 = rgb(0xe4edf7); // L 0.943, C 0.016, H 248
+pub const TEXT_SECONDARY: Color32 = rgb(0x98a7b5); // L 0.720, C 0.027, H 248
+pub const TEXT_TERTIARY: Color32 = rgb(0x617283); // L 0.545, C 0.033, H 248
 
 /// The main text color laid thinly over a surface: hover, controls at rest and
-/// selection. These are not Primer tokens; the last two hex digits are how
-/// opaque each one is.
-pub const HOVER: Color32 = rgba(0xf0f6fc0b); // --fgColor-default at 4 %
-pub const CONTROL: Color32 = rgba(0xf0f6fc05); // --fgColor-default at 2 %
-pub const SELECTED: Color32 = rgba(0xf0f6fc13); // --fgColor-default at 7 %
+/// selection. The last two hex digits are how opaque each one is.
+pub const HOVER: Color32 = rgba(0xe4edf70b); // TEXT at 4 %
+pub const CONTROL: Color32 = rgba(0xe4edf705); // TEXT at 2 %
+pub const SELECTED: Color32 = rgba(0xe4edf713); // TEXT at 7 %
 
-/// The accent, a blue, with the thin versions of it that mark selected text
-/// and chosen rows.
-pub const ACCENT: Color32 = rgb(0x4493f8); // --fgColor-accent
-pub const ACCENT_DIM: Color32 = rgba(0x4493f826); // --fgColor-accent at 15 %
-pub const ACCENT_DIM_SUBTLE: Color32 = rgba(0x388bfd1a); // --bgColor-accent-muted
+/// The accent, a sky blue, with the thin versions of it that mark selected
+/// text and chosen rows.
+pub const ACCENT: Color32 = rgb(0x05b2f3); // L 0.720, C 0.150, H 234
+pub const ACCENT_DIM: Color32 = rgba(0x05b2f326); // ACCENT at 15 %
+pub const ACCENT_DIM_SUBTLE: Color32 = rgba(0x05b2f31a); // ACCENT at 10 %
 
 /// The table's faint line under each row. egui 0.34's tables have no colors of
 /// their own, so table.rs paints them: the header on SIDEBAR with a BORDER line
 /// under it, this line under each row, and chosen and hovered rows in
 /// ACCENT_DIM_SUBTLE and HOVER.
-pub const ROW_LINE: Color32 = rgb(0x151b23); // --bgColor-muted
+pub const ROW_LINE: Color32 = SIDEBAR;
 
 /// The tint of the columns that come from the model, so they stand apart from
 /// the table's own columns: faint over the cells, stronger over the header.
-pub const MODEL_COLUMN: Color32 = rgba(0x4493f809); // --fgColor-accent at 3.5 %
-pub const MODEL_HEADER: Color32 = rgba(0x388bfd1a); // --bgColor-accent-muted
+pub const MODEL_COLUMN: Color32 = rgba(0x05b2f309); // ACCENT at 3.5 %
+pub const MODEL_HEADER: Color32 = ACCENT_DIM_SUBTLE;
 
 /// Status colors, each with the see-through background a chip of it sits on.
-/// Primer has no info color of its own: it uses the accent.
-pub const DANGER: Color32 = rgb(0xf85149); // --fgColor-danger
-pub const DANGER_CONTAINER: Color32 = rgba(0xf851491a); // --bgColor-danger-muted
-pub const SUCCESS: Color32 = rgb(0x3fb950); // --fgColor-success
-pub const SUCCESS_CONTAINER: Color32 = rgba(0x2ea04326); // --bgColor-success-muted
-pub const WARNING: Color32 = rgb(0xd29922); // --fgColor-attention
-pub const WARNING_CONTAINER: Color32 = rgba(0xbb800926); // --bgColor-attention-muted
-pub const INFO: Color32 = rgb(0x4493f8); // --fgColor-accent
-pub const INFO_CONTAINER: Color32 = rgba(0x388bfd1a); // --bgColor-accent-muted
+/// Info has no color of its own: it uses the accent.
+pub const DANGER: Color32 = rgb(0xf6684f); // L 0.690, C 0.180, H 32
+pub const DANGER_CONTAINER: Color32 = rgba(0xf6684f1a); // DANGER at 10 %
+pub const SUCCESS: Color32 = rgb(0x19d493); // L 0.770, C 0.165, H 162
+pub const SUCCESS_CONTAINER: Color32 = rgba(0x19d49326); // SUCCESS at 15 %
+pub const WARNING: Color32 = rgb(0xe8b616); // L 0.800, C 0.160, H 88
+pub const WARNING_CONTAINER: Color32 = rgba(0xe8b61626); // WARNING at 15 %
+pub const INFO: Color32 = ACCENT;
+pub const INFO_CONTAINER: Color32 = ACCENT_DIM_SUBTLE;
 
-/// The drop shadow under popups and windows, the color of Primer's
-/// `--shadow-floating-small`: black at 40 %.
-const SHADOW: Color32 = rgba(0x01040966); // --bgColor-black at 40 %
+/// The drop shadow under popups and windows: black at 40 %.
+const SHADOW: Color32 = rgba(0x00000066);
 
-/// The colors that mark the evidence of each field of an answer: Primer's
-/// colors for labels on a dark background. The first six are far-apart hues;
-/// the next six fall between them, placed so that no color sits next to one
-/// like it.
+/// The colors that mark the evidence of each field of an answer. All twelve
+/// have the same lightness and chroma (L 0.755, C 0.126), with hues 30 degrees
+/// apart. Each one's hue is at least 90 degrees from the one before it, so no
+/// color sits next to one like it.
 const FIELD_COLORS: [Color32; 12] = [
-    rgb(0x4da0ff), // --display-blue-fgColor
-    rgb(0xb687f7), // --display-purple-fgColor
-    rgb(0x1cb0ab), // --display-teal-fgColor
-    rgb(0xd3910d), // --display-yellow-fgColor
-    rgb(0x41b445), // --display-green-fgColor
-    rgb(0xf27d83), // --display-red-fgColor
-    rgb(0x9899ec), // --display-indigo-fgColor
-    rgb(0xed8326), // --display-orange-fgColor
-    rgb(0x07ace4), // --display-cyan-fgColor
-    rgb(0xe57bb2), // --display-pink-fgColor
-    rgb(0x7dae37), // --display-lime-fgColor
-    rgb(0xb69a6d), // --display-brown-fgColor
+    rgb(0x7ab1fe), // H 257, cornflower
+    rgb(0xdca449), // H 77, amber
+    rgb(0x16c8cb), // H 197, teal
+    rgb(0xd096e4), // H 317, orchid
+    rgb(0x41bfed), // H 227, sky
+    rgb(0xe98dbf), // H 347, rose
+    rgb(0xb9b54d), // H 107, olive
+    rgb(0xaaa2fb), // H 287, lavender
+    rgb(0xf09567), // H 47, apricot
+    rgb(0x4ec99f), // H 167, jade
+    rgb(0xf58d93), // H 17, coral
+    rgb(0x89c271), // H 137, green
 ];
 
 /// The color that marks the evidence of the `index`-th field of an answer.
@@ -329,11 +324,11 @@ mod tests {
     }
 
     #[test]
-    fn hex_codes_read_as_primer_writes_them() {
-        assert_eq!(rgb(0x0d1117), Color32::from_rgb(13, 17, 23));
+    fn hex_codes_read_as_css_writes_them() {
+        assert_eq!(rgb(0x01091a), Color32::from_rgb(1, 9, 26));
         assert_eq!(
-            rgba(0x388bfd1a),
-            Color32::from_rgba_unmultiplied(56, 139, 253, 26)
+            rgba(0x05b2f31a),
+            Color32::from_rgba_unmultiplied(5, 178, 243, 26)
         );
     }
 
